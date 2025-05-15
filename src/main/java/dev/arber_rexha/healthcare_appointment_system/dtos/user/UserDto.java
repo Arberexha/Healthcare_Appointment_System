@@ -1,5 +1,6 @@
-package dev.arber_rexha.healthcare_appointment_system.dtos;
+package dev.arber_rexha.healthcare_appointment_system.dtos.user;
 
+import dev.arber_rexha.healthcare_appointment_system.dtos.RoleDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

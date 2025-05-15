@@ -1,4 +1,4 @@
 package dev.arber_rexha.healthcare_appointment_system.services;
 
-public class userService {
+public class UserService {
 }
