@@ -1,0 +1,13 @@
+package dev.arber_rexha.healthcare_appointment_system.dtos;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class SpecialityDto {
+    private Integer id;
+    private String name;
+}
