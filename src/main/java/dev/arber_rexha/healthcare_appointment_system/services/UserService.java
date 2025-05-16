@@ -11,4 +11,6 @@ public interface UserService {
     UserDto getUserById(Integer id);
     UserDto updateUser(Integer id, UserUpdateDto dto);
     List<UserDto> listAllUsers();
+
+    void deleteUser(Integer id);
 }

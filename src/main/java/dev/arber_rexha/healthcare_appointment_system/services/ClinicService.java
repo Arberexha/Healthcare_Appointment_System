@@ -11,4 +11,5 @@ public interface ClinicService {
     ClinicDto getClinicById(Integer id);
     ClinicDto updateClinic(Integer id, ClinicUpdateDto dto);
     List<ClinicDto> listAllClinics();
+    void deleteClinic(Integer id);
 }

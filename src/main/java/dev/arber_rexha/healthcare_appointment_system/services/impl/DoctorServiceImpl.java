@@ -9,7 +9,7 @@ import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
 import dev.arber_rexha.healthcare_appointment_system.mappers.DoctorMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.SpecialityRepository;
+import dev.arber_rexha.healthcare_appointment_system.repositories.SpecialtyRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class DoctorServiceImpl implements DoctorService {
 
     private final DoctorRepository doctorRepository;
-    private final SpecialityRepository specialtyRepository;
+    private final SpecialtyRepository specialtyRepository;
     private final ClinicRepository clinicRepository;
     private final DoctorMapper doctorMapper;  // Inject mapper here
 
@@ -78,4 +78,13 @@ public class DoctorServiceImpl implements DoctorService {
                 .map(doctorMapper::toDto)  // Use mapper here
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public void deleteDoctor(Integer id) {
+        var doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Doctor not found"));
+        doctorRepository.delete(doctor);
+    }
+
+
 }

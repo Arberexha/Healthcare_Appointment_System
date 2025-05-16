@@ -11,4 +11,8 @@ public interface AppointmentService {
     AppointmentDto getAppointmentById(Integer id);
     AppointmentDto updateAppointment(Integer id, AppointmentUpdateDto dto);
     List<AppointmentDto> listAllAppointments();
+
+    List<AppointmentDto> listAppointmentsByDoctorId(Integer id);
+
+    void deleteAppointment(Integer id);
 }

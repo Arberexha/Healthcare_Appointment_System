@@ -63,4 +63,11 @@ public class ClinicServiceImpl implements ClinicService {
                 .map(clinicMapper::toDto)  // Use mapper here
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public void deleteClinic(Integer id) {
+        var clinic = clinicRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+        clinicRepository.delete(clinic);
+    }
 }

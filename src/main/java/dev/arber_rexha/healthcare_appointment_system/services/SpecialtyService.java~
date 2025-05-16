@@ -1,0 +1,17 @@
+package dev.arber_rexha.healthcare_appointment_system.services;
+
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.CreateSpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.SpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.UpdateSpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
+
+import java.util.List;
+
+public interface SpecialityService {
+    SpecialityDto findbyId(Integer id);
+    SpecialityDto createSpeciality(CreateSpecialityDto dto);
+    SpecialityDto updateSpeciality(Integer id, UpdateSpecialityDto dto);
+    void deleteSpeciality(Integer id);
+
+    List<Specialty> listAllSpecialities();
+}

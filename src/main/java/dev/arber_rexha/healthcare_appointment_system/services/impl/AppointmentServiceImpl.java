@@ -80,4 +80,19 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .map(appointmentMapper::toDto)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<AppointmentDto> listAppointmentsByDoctorId(Integer id) {
+        return appointmentRepository.findByDoctorId(id)
+                .stream()
+                .map(appointmentMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void deleteAppointment(Integer id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+        appointmentRepository.delete(appointment);
+    }
 }

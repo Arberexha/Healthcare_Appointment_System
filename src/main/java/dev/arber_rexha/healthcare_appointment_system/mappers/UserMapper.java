@@ -1,8 +1,6 @@
 package dev.arber_rexha.healthcare_appointment_system.mappers;
 
-import dev.arber_rexha.healthcare_appointment_system.dtos.RoleDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserDto;
-import dev.arber_rexha.healthcare_appointment_system.entities.Role;
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

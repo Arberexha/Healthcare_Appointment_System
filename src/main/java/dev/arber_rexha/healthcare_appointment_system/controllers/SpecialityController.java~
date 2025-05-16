@@ -1,0 +1,46 @@
+package dev.arber_rexha.healthcare_appointment_system.controllers;
+
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.CreateSpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.SpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.UpdateSpecialityDto;
+import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
+import dev.arber_rexha.healthcare_appointment_system.services.SpecialityService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/specialities")
+@RequiredArgsConstructor
+@Validated
+public class SpecialityController {
+    private final SpecialityService specialityService;
+
+    @GetMapping
+    public ResponseEntity<List<Specialty>> findAllSpecialities() {
+        return ResponseEntity.ok(specialityService.listAllSpecialities());
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<SpecialityDto> findSpecialityById(Integer id) {
+        return ResponseEntity.ok(specialityService.findbyId(id));
+    }
+    @PostMapping
+    public ResponseEntity<SpecialityDto> createSpeciality(CreateSpecialityDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(specialityService.createSpeciality(dto));
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<SpecialityDto> updateSpeciality(Integer id, UpdateSpecialityDto dto) {
+        return ResponseEntity.ok(specialityService.updateSpeciality(id, dto));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSpeciality(Integer id) {
+        specialityService.deleteSpeciality(id);
+        return ResponseEntity.noContent().build();
+    }
+
+
+}

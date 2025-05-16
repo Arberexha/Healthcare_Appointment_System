@@ -11,4 +11,6 @@ public interface DoctorService {
     DoctorDto getDoctorById(Integer id);
     DoctorDto updateDoctor(Integer id, DoctorUpdateDto dto);
     List<DoctorDto> listAllDoctors();
+
+    void deleteDoctor(Integer id);
 }
