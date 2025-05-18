@@ -2,6 +2,7 @@ package dev.arber_rexha.healthcare_appointment_system.services.impl;
 
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserRequestRegistrationDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserUpdateDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Role;
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
@@ -10,6 +11,8 @@ import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository
 import dev.arber_rexha.healthcare_appointment_system.services.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,6 +24,28 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public UserDetails register(UserRequestRegistrationDto dto) {
+        User user = User.builder()
+                .fullName(dto.getName() + " " + dto.getSurname())
+                .email(dto.getEmail())
+                .password(passwordEncoder.encode(dto.getPassword()))
+                .role(Role.PATIENT)
+                .enabled(true)
+                .build();
+
+        userRepository.save(user);
+
+        // kthe objekt që implementon UserDetails
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.getEmail())
+                .password(user.getPassword())
+                .roles(user.getRole().name())
+                .build();
+    }
+
 
     @Override
     public UserDto createUser(UserCreateDto dto) {
@@ -30,7 +55,7 @@ public class UserServiceImpl implements UserService {
 
         Role role;
         try {
-            role = Role.valueOf(dto.getRole().toUpperCase()); // expects ADMIN, USER, etc.
+            role = Role.valueOf(dto.getRole().toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new EntityNotFoundException("Invalid role: " + dto.getRole());
         }
@@ -38,7 +63,7 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
-        user.setPassword(dto.getPassword());  // password encoding should be added later
+        user.setPassword(dto.getPassword());
         user.setPhoneNumber(dto.getPhoneNumber());
         user.setRole(role);
         user.setEnabled(true);
