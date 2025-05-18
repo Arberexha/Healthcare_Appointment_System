@@ -1,26 +1,32 @@
 package dev.arber_rexha.healthcare_appointment_system.entities;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+
 import lombok.Getter;
-import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-@Getter
-@Setter
-@Entity
-@Table(name = "roles")
-public class Role {
-    @Id
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+import static dev.arber_rexha.healthcare_appointment_system.entities.Permission.*;
 
-    @Size(max = 50)
-    @NotNull
-    @Column(name = "name", nullable = false, length = 50)
-    private String name;
+@RequiredArgsConstructor
+public enum Role {
+    ADMIN(Set.of(APPOINTMENT_READ, APPOINTMENT_WRITE, DOCTOR_READ, DOCTOR_WRITE, PATIENT_READ, PATIENT_WRITE)),
+    DOCTOR(Set.of(APPOINTMENT_READ, APPOINTMENT_WRITE, PATIENT_READ)),
+    PATIENT(Set.of(APPOINTMENT_READ)),
+    RECEPTIONIST(Set.of(APPOINTMENT_READ, APPOINTMENT_WRITE, PATIENT_READ, PATIENT_WRITE));
 
+    @Getter
+    private final Set<Permission> permissions;
+
+    public List<SimpleGrantedAuthority> getAuthorities() {
+        var authorities = new java.util.ArrayList<>(permissions.stream()
+                .map(permission -> new SimpleGrantedAuthority(permission.getPermission()))
+                .toList());
+
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + this.name()));
+        return authorities;
+    }
 }

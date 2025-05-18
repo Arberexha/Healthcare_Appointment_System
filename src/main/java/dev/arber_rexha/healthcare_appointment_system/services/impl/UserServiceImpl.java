@@ -6,7 +6,6 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserUpdateDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Role;
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
 import dev.arber_rexha.healthcare_appointment_system.mappers.UserMapper;
-import dev.arber_rexha.healthcare_appointment_system.repositories.RoleRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.UserService;
 import jakarta.persistence.EntityNotFoundException;
@@ -21,8 +20,7 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final UserMapper userMapper;  // inject mapper here
+    private final UserMapper userMapper;
 
     @Override
     public UserDto createUser(UserCreateDto dto) {
@@ -30,13 +28,17 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Email already exists");
         }
 
-        Role role = roleRepository.findById(dto.getRoleId())
-                .orElseThrow(() -> new EntityNotFoundException("Role not found"));
+        Role role;
+        try {
+            role = Role.valueOf(dto.getRole().toUpperCase()); // expects ADMIN, USER, etc.
+        } catch (IllegalArgumentException e) {
+            throw new EntityNotFoundException("Invalid role: " + dto.getRole());
+        }
 
         User user = new User();
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
-        user.setPassword(dto.getPassword());  // NO password encoding here
+        user.setPassword(dto.getPassword());  // password encoding should be added later
         user.setPhoneNumber(dto.getPhoneNumber());
         user.setRole(role);
         user.setEnabled(true);
@@ -75,7 +77,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(Integer id) {
-        var user = userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
         userRepository.delete(user);
     }
