@@ -76,14 +76,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto getUserById(Integer id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new PatientNotFoundException("User with id " + id + " not found"));
         return userMapper.toDto(user);
     }
 
     @Override
     public UserDto updateUser(Integer id, UserUpdateDto dto) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new PatientNotFoundException("User with id " + id + " not found"));
 
         if (dto.getFullName() != null) user.setFullName(dto.getFullName());
         if (dto.getPhoneNumber() != null) user.setPhoneNumber(dto.getPhoneNumber());
@@ -104,7 +104,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(Integer id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new PatientNotFoundException("User with id " + id + " not found"));
         userRepository.delete(user);
     }
 }

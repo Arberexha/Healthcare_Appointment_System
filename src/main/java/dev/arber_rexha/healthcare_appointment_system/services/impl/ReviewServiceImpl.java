@@ -4,6 +4,8 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.review.ReviewCreateDto
 import dev.arber_rexha.healthcare_appointment_system.dtos.review.ReviewDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Appointment;
 import dev.arber_rexha.healthcare_appointment_system.entities.Review;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.AppointmentNotFoundException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.ReviewNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.ReviewMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.AppointmentRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ReviewRepository;
@@ -26,7 +28,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDto createReview(ReviewCreateDto dto) {
         Appointment appointment = appointmentRepository.findById(dto.getAppointmentId())
-                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new AppointmentNotFoundException("Appointment with id " + dto.getAppointmentId() + " not found"));
 
         Review review = new Review();
         review.setAppointment(appointment);
@@ -40,7 +42,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDto getReviewById(Integer id) {
         Review review = reviewRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Review not found"));
+                .orElseThrow(() -> new ReviewNotFoundException("Review with id " + id + " not found"));
         return reviewMapper.toDto(review);
     }
 

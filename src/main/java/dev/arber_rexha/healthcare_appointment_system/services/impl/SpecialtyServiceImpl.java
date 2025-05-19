@@ -4,7 +4,7 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.CreateSpeci
 import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.SpecialtyDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.speciality.UpdateSpecialtyDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
-import dev.arber_rexha.healthcare_appointment_system.exceptions.speciality.SpecialtyNotFoundException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.SpecialtyNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.SpecialityMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.SpecialtyRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.SpecialtyService;
@@ -24,13 +24,13 @@ public class SpecialtyServiceImpl implements SpecialtyService {
     public SpecialtyDto findbyId(Integer id) {
         return specialityRepository.findById(id)
                 .map(specialityMapper::toDto)
-                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality not found"));
+                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality with id " + id + " not found"));
     }
 
     @Override
     public SpecialtyDto createSpeciality(CreateSpecialtyDto dto) {
         if (specialityRepository.existsByName(dto.getName())) {
-            throw new IllegalArgumentException("Speciality name already exists");
+            throw new SpecialtyNotFoundException("Speciality name already exists");
         }
         var speciality = new Specialty();
         speciality.setName(dto.getName());
@@ -41,7 +41,7 @@ public class SpecialtyServiceImpl implements SpecialtyService {
     @Override
     public SpecialtyDto updateSpeciality(Integer id, UpdateSpecialtyDto dto) {
         var speciality = specialityRepository.findById(id)
-                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality not found"));
+                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality with id " + id + " not found"));
         speciality.setName(dto.getName());
         var updatedSpeciality = specialityRepository.save(speciality);
         return specialityMapper.toDto(updatedSpeciality);
@@ -50,7 +50,7 @@ public class SpecialtyServiceImpl implements SpecialtyService {
     @Override
     public void deleteSpeciality(Integer id) {
         var speciality = specialityRepository.findById(id)
-                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality not found"));
+                .orElseThrow(() -> new SpecialtyNotFoundException("Speciality with id " + id + " not found"));
         specialityRepository.delete(speciality);
 
     }

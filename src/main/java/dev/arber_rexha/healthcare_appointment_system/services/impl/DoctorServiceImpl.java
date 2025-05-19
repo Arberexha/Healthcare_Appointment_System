@@ -6,8 +6,10 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto
 import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
 import dev.arber_rexha.healthcare_appointment_system.entities.Doctor;
 import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.ClinicNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.DoctorNotFoundException;
-import dev.arber_rexha.healthcare_appointment_system.exceptions.speciality.SpecialtyNotFoundException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.EmailAlreadyExistsException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.SpecialtyNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.DoctorMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
@@ -32,14 +34,14 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public DoctorDto createDoctor(DoctorCreateDto dto) {
         if (doctorRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new EmailAlreadyExistsException(dto.getEmail());
         }
 
         Specialty specialty = specialtyRepository.findById(dto.getSpecialtyId())
-                .orElseThrow(() -> new SpecialtyNotFoundException("Specialty not found"));
+                .orElseThrow(() -> new SpecialtyNotFoundException("Specialty with id " + dto.getSpecialtyId() + " not found"));
 
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ClinicNotFoundException("Clinic with id " + dto.getClinicId() + " not found"));
 
         Doctor doctor = new Doctor();
         doctor.setFullName(dto.getFullName());
@@ -56,14 +58,14 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public DoctorDto getDoctorById(Integer id) {
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found with id " + id + " not found for this doctor"));
         return doctorMapper.toDto(doctor);  // Use mapper here
     }
 
     @Override
     public DoctorDto updateDoctor(Integer id, DoctorUpdateDto dto) {
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found with id " + id + " not found for this doctor"));
 
         if (dto.getFullName() != null) doctor.setFullName(dto.getFullName());
         if (dto.getPhoneNumber() != null) doctor.setPhoneNumber(dto.getPhoneNumber());
@@ -84,7 +86,7 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public void deleteDoctor(Integer id) {
         var doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found with id " + id + " not found for this doctor"));
         doctorRepository.delete(doctor);
     }
 
