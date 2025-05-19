@@ -25,4 +25,6 @@ public class UserCreateDto {
     private String phoneNumber;
 
     private Integer roleId;
+
+    private String role;
 }
