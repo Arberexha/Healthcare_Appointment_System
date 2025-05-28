@@ -45,8 +45,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+                        .requestMatchers( "/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
                         .requestMatchers("/api/v1/appointments/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), PATIENT.name(), RECEPTIONIST.name())
                         .requestMatchers("/api/v1/patients/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
