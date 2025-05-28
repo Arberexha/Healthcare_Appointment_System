@@ -57,7 +57,7 @@ public class AuthController {
 
         return ResponseEntity.ok(new AuthResponse(token, 86400L));
     }
-    @PostMapping("/auth/reset-password")
+    @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
         Optional<User> userOptional = userRepository.findByUsername(request.getUsername());
         if (userOptional.isEmpty()) {
