@@ -3,19 +3,20 @@ package dev.arber_rexha.healthcare_appointment_system.services.impl;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto;
-import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
-import dev.arber_rexha.healthcare_appointment_system.entities.Doctor;
-import dev.arber_rexha.healthcare_appointment_system.entities.Specialty;
+import dev.arber_rexha.healthcare_appointment_system.entities.*;
 import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.DoctorNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.exceptions.speciality.SpecialtyNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.DoctorMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.SpecialtyRepository;
+import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,11 +28,14 @@ public class DoctorServiceImpl implements DoctorService {
     private final DoctorRepository doctorRepository;
     private final SpecialtyRepository specialtyRepository;
     private final ClinicRepository clinicRepository;
-    private final DoctorMapper doctorMapper;  // Inject mapper here
+    private final UserRepository userRepository;
+    private final DoctorMapper doctorMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
+    @Transactional
     public DoctorDto createDoctor(DoctorCreateDto dto) {
-        if (doctorRepository.existsByEmail(dto.getEmail())) {
+        if (userRepository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
         }
 
@@ -41,23 +45,31 @@ public class DoctorServiceImpl implements DoctorService {
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
                 .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
 
+        // Create User with DOCTOR role
+        User user = new User();
+        user.setFullName(dto.getFullName());
+        user.setEmail(dto.getEmail());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setRole(Role.DOCTOR);
+        user.setEnabled(true);
+        userRepository.save(user);
+
+        // Create Doctor linked to User
         Doctor doctor = new Doctor();
-        doctor.setFullName(dto.getFullName());
-        doctor.setEmail(dto.getEmail());
-        doctor.setPhoneNumber(dto.getPhoneNumber());
+        doctor.setUser(user);
         doctor.setSpecialty(specialty);
         doctor.setClinic(clinic);
         doctor.setAvailable(true);
 
         Doctor savedDoctor = doctorRepository.save(doctor);
-        return doctorMapper.toDto(savedDoctor);  // Use mapper here
+        return doctorMapper.toDto(savedDoctor);
     }
 
     @Override
     public DoctorDto getDoctorById(Integer id) {
         Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
-        return doctorMapper.toDto(doctor);  // Use mapper here
+        return doctorMapper.toDto(doctor);
     }
 
     @Override
@@ -65,28 +77,37 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
 
-        if (dto.getFullName() != null) doctor.setFullName(dto.getFullName());
-        if (dto.getPhoneNumber() != null) doctor.setPhoneNumber(dto.getPhoneNumber());
-        if (dto.getAvailable() != null) doctor.setAvailable(dto.getAvailable());
+        if (dto.getFullName() != null && doctor.getUser() != null) {
+            doctor.getUser().setFullName(dto.getFullName());
+        }
+        if (dto.getPhoneNumber() != null && doctor.getUser() != null) {
+            doctor.getUser().setPhoneNumber(dto.getPhoneNumber());
+        }
+        if (dto.getAvailable() != null) {
+            doctor.setAvailable(dto.getAvailable());
+        }
 
+        // Save updated User and Doctor
+        userRepository.save(doctor.getUser());
         Doctor updatedDoctor = doctorRepository.save(doctor);
-        return doctorMapper.toDto(updatedDoctor);  // Use mapper here
+        return doctorMapper.toDto(updatedDoctor);
     }
 
     @Override
     public List<DoctorDto> listAllDoctors() {
         return doctorRepository.findAll()
                 .stream()
-                .map(doctorMapper::toDto)  // Use mapper here
+                .map(doctorMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public void deleteDoctor(Integer id) {
-        var doctor = doctorRepository.findById(id)
+        Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
         doctorRepository.delete(doctor);
+        if (doctor.getUser() != null) {
+            userRepository.delete(doctor.getUser());
+        }
     }
-
-
 }

@@ -1,8 +1,7 @@
 CREATE TABLE doctors
 (
     id           SERIAL PRIMARY KEY,
-    full_name    VARCHAR(100) NOT NULL,
-    email        VARCHAR(100) NOT NULL UNIQUE,
+    user_id      INTEGER NOT NULL UNIQUE REFERENCES users(id),
     phone_number VARCHAR(20),
     specialty_id INTEGER REFERENCES specialties (id),
     clinic_id    INTEGER REFERENCES clinics (id),

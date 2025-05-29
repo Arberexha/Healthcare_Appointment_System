@@ -14,27 +14,17 @@ import org.hibernate.annotations.ColumnDefault;
 public class Doctor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Size(max = 100)
-    @NotNull
-    @Column(name = "full_name", nullable = false, length = 100)
-    private String fullName;
-
-    @Size(max = 100)
-    @NotNull
-    @Column(name = "email", nullable = false, length = 100)
-    private String email;
-
-    @Size(max = 20)
-    @Column(name = "phone_number", length = 20)
-    private String phoneNumber;
+    // Link to User entity
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "specialty_id")
-    private dev.arber_rexha.healthcare_appointment_system.entities.Specialty specialty;
+    private Specialty specialty;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clinic_id")
@@ -43,5 +33,4 @@ public class Doctor {
     @ColumnDefault("true")
     @Column(name = "available")
     private Boolean available;
-
 }

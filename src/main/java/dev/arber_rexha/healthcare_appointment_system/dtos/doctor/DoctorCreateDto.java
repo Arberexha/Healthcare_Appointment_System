@@ -17,6 +17,10 @@ public class DoctorCreateDto {
     @Size(max = 100)
     private String email;
 
+    @NotBlank
+    @Size(min = 6, max = 100)
+    private String password; // added
+
     @Size(max = 20)
     private String phoneNumber;
 
