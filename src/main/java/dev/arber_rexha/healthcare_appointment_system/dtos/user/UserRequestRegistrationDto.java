@@ -16,7 +16,11 @@ public class UserRequestRegistrationDto {
 
     private String surname;
 
-    private String username;
+    private String phoneNumber;
+
+    private Integer age;
+
+    private String gender;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email is not valid")

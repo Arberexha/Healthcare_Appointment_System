@@ -15,4 +15,6 @@ public class UserDto {
     private String phoneNumber;
     private Boolean enabled;
     private RoleDto role;
+    private Integer age;
+    private String gender;
 }

@@ -1,0 +1,4 @@
+ALTER TABLE users
+    ADD COLUMN age INT,
+    ADD COLUMN gender VARCHAR(10);
+

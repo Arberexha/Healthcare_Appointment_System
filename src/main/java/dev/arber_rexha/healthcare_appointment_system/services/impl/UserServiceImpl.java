@@ -32,14 +32,16 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .fullName(dto.getName() + " " + dto.getSurname())
                 .email(dto.getEmail())
+                .phoneNumber(dto.getPhoneNumber())
                 .password(passwordEncoder.encode(dto.getPassword()))
                 .role(Role.PATIENT)
                 .enabled(true)
+                .age(dto.getAge())
+                .gender(dto.getGender()) // or dto.getGender().charAt(0) if entity uses char
                 .build();
 
         userRepository.save(user);
 
-        // kthe objekt që implementon UserDetails
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())

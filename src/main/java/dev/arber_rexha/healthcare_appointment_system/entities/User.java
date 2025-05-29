@@ -47,4 +47,11 @@ public class User {
     @Column(name = "enabled")
     private Boolean enabled;
 
+    @Column(name = "age")
+    private Integer age;
+
+    @Size(max = 10)
+    @Column(name = "gender", length = 10)
+    private String gender;
+
 }

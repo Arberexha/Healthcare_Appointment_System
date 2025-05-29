@@ -3,11 +3,14 @@ package dev.arber_rexha.healthcare_appointment_system.controllers;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.entities.User;
+import dev.arber_rexha.healthcare_appointment_system.security.AppUserDetails;
 import dev.arber_rexha.healthcare_appointment_system.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,5 +48,6 @@ public class UserController {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
+
 
 }
