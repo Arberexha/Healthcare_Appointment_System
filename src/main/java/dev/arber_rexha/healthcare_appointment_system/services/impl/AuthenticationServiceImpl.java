@@ -43,11 +43,17 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("authorites", userDetails.getAuthorities());
-        claims.put("id", ((AppUserDetails) userDetails).getUser().getId());
-        claims.put("name", ((AppUserDetails) userDetails).getUser().getFullName());
-        claims.put("role", ((AppUserDetails) userDetails).getUser().getRole().name());
 
+        if (userDetails instanceof AppUserDetails appUser) {
+            claims.put("authorities", appUser.getAuthorities());
+            claims.put("id", appUser.getUser().getId());
+            claims.put("name", appUser.getUser().getFullName());
+            claims.put("role", appUser.getUser().getRole().name());
+        } else {
+            // fallback if needed
+            claims.put("authorities", userDetails.getAuthorities());
+            claims.put("username", userDetails.getUsername());
+        }
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -57,6 +63,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
+
 
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
