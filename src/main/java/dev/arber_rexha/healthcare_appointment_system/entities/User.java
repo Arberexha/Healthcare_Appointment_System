@@ -54,4 +54,8 @@ public class User {
     @Column(name = "gender", length = 10)
     private String gender;
 
+    @ManyToOne
+    @JoinColumn(name = "clinic_id")
+    private Clinic clinic;
+
 }

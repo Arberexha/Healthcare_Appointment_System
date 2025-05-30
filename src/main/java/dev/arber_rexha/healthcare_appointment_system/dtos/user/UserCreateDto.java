@@ -27,4 +27,7 @@ public class UserCreateDto {
     private Integer roleId;
 
     private String role;
+
+    private Integer clinicId;
+
 }

@@ -31,4 +31,7 @@ public class UserRequestRegistrationDto {
 
     @NotBlank(message = "Confirm Password is required")
     private String confirmPassword;
+
+    private Integer clinicId;
+
 }

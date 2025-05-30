@@ -1,0 +1,13 @@
+ALTER TABLE users
+    ADD clinic_id INTEGER;
+
+ALTER TABLE users
+    ADD CONSTRAINT FK_USERS_ON_CLINIC FOREIGN KEY (clinic_id) REFERENCES clinics (id);
+
+ALTER TABLE doctors
+DROP
+COLUMN phone_number;
+
+ALTER TABLE users
+ALTER
+COLUMN role TYPE VARCHAR(255) USING (role::VARCHAR(255));

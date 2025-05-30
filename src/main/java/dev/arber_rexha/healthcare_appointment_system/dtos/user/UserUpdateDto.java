@@ -13,4 +13,7 @@ public class UserUpdateDto {
     private String phoneNumber;
 
     private Boolean enabled;
+
+    private Integer clinicId;
+
 }

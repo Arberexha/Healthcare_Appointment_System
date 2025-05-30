@@ -49,6 +49,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             claims.put("id", appUser.getUser().getId());
             claims.put("name", appUser.getUser().getFullName());
             claims.put("role", appUser.getUser().getRole().name());
+
+            // 🔥 Add this line:
+            if (appUser.getUser().getClinic() != null) {
+                claims.put("clinicId", appUser.getUser().getClinic().getId());
+            }
         } else {
             // fallback if needed
             claims.put("authorities", userDetails.getAuthorities());

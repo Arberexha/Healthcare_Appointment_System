@@ -17,4 +17,5 @@ public class UserDto {
     private RoleDto role;
     private Integer age;
     private String gender;
+    private Integer clinicId;
 }
