@@ -7,6 +7,7 @@ import dev.arber_rexha.healthcare_appointment_system.entities.Appointment;
 import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
 import dev.arber_rexha.healthcare_appointment_system.entities.Doctor;
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.AppointmentMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.AppointmentRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
@@ -33,13 +34,13 @@ public class AppointmentServiceImpl implements AppointmentService {
     @Override
     public AppointmentDto createAppointment(AppointmentCreateDto dto) {
         User patient = userRepository.findById(dto.getPatientId())
-                .orElseThrow(() -> new EntityNotFoundException("Patient not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with id " + dto.getPatientId() + " not found"));
 
         Doctor doctor = doctorRepository.findById(dto.getDoctorId())
-                .orElseThrow(() -> new EntityNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with id " + dto.getDoctorId() + " not found"));
 
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + dto.getClinicId() + " not found"));
 
         Appointment appointment = new Appointment();
         appointment.setPatient(patient);
@@ -56,14 +57,14 @@ public class AppointmentServiceImpl implements AppointmentService {
     @Override
     public AppointmentDto getAppointmentById(Integer id) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
         return appointmentMapper.toDto(appointment);
     }
 
     @Override
     public AppointmentDto updateAppointment(Integer id, AppointmentUpdateDto dto) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
 
         if (dto.getAppointmentDate() != null) appointment.setAppointmentDate(dto.getAppointmentDate());
         if (dto.getStatus() != null) appointment.setStatus(dto.getStatus());
@@ -92,7 +93,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     @Override
     public void deleteAppointment(Integer id) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
         appointmentRepository.delete(appointment);
     }
 }
