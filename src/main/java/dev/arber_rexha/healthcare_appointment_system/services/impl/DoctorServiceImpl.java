@@ -50,6 +50,7 @@ public class DoctorServiceImpl implements DoctorService {
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setPhoneNumber(dto.getPhoneNumber());  // <-- Added this line
         user.setRole(Role.DOCTOR);
         user.setEnabled(true);
         userRepository.save(user);
@@ -64,6 +65,7 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor savedDoctor = doctorRepository.save(doctor);
         return doctorMapper.toDto(savedDoctor);
     }
+
 
     @Override
     public DoctorDto getDoctorById(Integer id) {
