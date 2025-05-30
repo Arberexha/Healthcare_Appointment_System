@@ -4,8 +4,7 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorCreateDto
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.*;
-import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.DoctorNotFoundException;
-import dev.arber_rexha.healthcare_appointment_system.exceptions.speciality.SpecialtyNotFoundException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.DoctorMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
@@ -40,10 +39,10 @@ public class DoctorServiceImpl implements DoctorService {
         }
 
         Specialty specialty = specialtyRepository.findById(dto.getSpecialtyId())
-                .orElseThrow(() -> new SpecialtyNotFoundException("Specialty not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Specialty with id " + dto.getSpecialtyId() + " not found"));
 
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + dto.getClinicId() + " not found"));
 
         // Create User with DOCTOR role
         User user = new User();
@@ -68,14 +67,14 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public DoctorDto getDoctorById(Integer id) {
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with id " + id + " not found"));
         return doctorMapper.toDto(doctor);
     }
 
     @Override
     public DoctorDto updateDoctor(Integer id, DoctorUpdateDto dto) {
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with id " + id + " not found"));
 
         if (dto.getFullName() != null && doctor.getUser() != null) {
             doctor.getUser().setFullName(dto.getFullName());
@@ -104,7 +103,7 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public void deleteDoctor(Integer id) {
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new DoctorNotFoundException("Doctor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with id " + id + " not found"));
         doctorRepository.delete(doctor);
         if (doctor.getUser() != null) {
             userRepository.delete(doctor.getUser());
