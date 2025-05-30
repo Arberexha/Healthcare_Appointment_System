@@ -4,6 +4,8 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicCreateDto
 import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicUpdateDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ConflictException.ConflictException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.ClinicMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.ClinicService;
@@ -24,7 +26,7 @@ public class ClinicServiceImpl implements ClinicService {
     @Override
     public ClinicDto createClinic(ClinicCreateDto dto) {
         if (clinicRepository.existsByName(dto.getName())) {
-            throw new IllegalArgumentException("Clinic name already exists");
+            throw new ConflictException("Clinic name already exists");
         }
 
         Clinic clinic = new Clinic();
@@ -39,14 +41,14 @@ public class ClinicServiceImpl implements ClinicService {
     @Override
     public ClinicDto getClinicById(Integer id) {
         Clinic clinic = clinicRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + id + " not found"));
         return clinicMapper.toDto(clinic);  // Use mapper here
     }
 
     @Override
     public ClinicDto updateClinic(Integer id, ClinicUpdateDto dto) {
         Clinic clinic = clinicRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + id + " not found"));
 
         if (dto.getName() != null) clinic.setName(dto.getName());
         if (dto.getAddress() != null) clinic.setAddress(dto.getAddress());
@@ -67,7 +69,7 @@ public class ClinicServiceImpl implements ClinicService {
     @Override
     public void deleteClinic(Integer id) {
         var clinic = clinicRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + id + " not found"));
         clinicRepository.delete(clinic);
     }
 }

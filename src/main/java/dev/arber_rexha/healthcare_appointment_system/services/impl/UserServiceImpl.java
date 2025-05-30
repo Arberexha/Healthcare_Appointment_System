@@ -7,7 +7,8 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.user.UserUpdateDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
 import dev.arber_rexha.healthcare_appointment_system.entities.Role;
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
-import dev.arber_rexha.healthcare_appointment_system.exceptions.notFound.PatientNotFoundException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ConflictException.ConflictException;
+import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.UserMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
 import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
@@ -55,7 +56,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto createUser(UserCreateDto dto) {
         if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new ConflictException("Email already exists");
         }
 
         Role role;
@@ -87,14 +88,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto getUserById(Integer id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found"));
         return userMapper.toDto(user);
     }
 
     @Override
     public UserDto updateUser(Integer id, UserUpdateDto dto) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found"));
 
         if (dto.getFullName() != null) user.setFullName(dto.getFullName());
         if (dto.getPhoneNumber() != null) user.setPhoneNumber(dto.getPhoneNumber());
@@ -120,7 +121,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(Integer id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new PatientNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found"));
         userRepository.delete(user);
     }
 }
