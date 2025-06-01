@@ -3,6 +3,7 @@ package dev.arber_rexha.healthcare_appointment_system.controllers;
 import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.clinic.ClinicUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.services.ClinicService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,4 +46,10 @@ public class ClinicController {
         clinicService.deleteClinic(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{id}/doctors")
+    public ResponseEntity<List<DoctorDto>> getDoctorsByClinicId(@PathVariable Integer id) {
+        return ResponseEntity.ok(clinicService.getDoctorsByClinicId(id));
+    }
+
 }
