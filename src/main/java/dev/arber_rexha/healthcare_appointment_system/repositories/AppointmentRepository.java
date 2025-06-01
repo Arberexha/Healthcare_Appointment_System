@@ -8,4 +8,5 @@ import java.util.Collection;
 public interface AppointmentRepository extends JpaRepository<Appointment, Integer> {
     Collection<Appointment> findByDoctorId(Integer id);
     // You can add custom query methods if needed later
+    Collection<Appointment> findByPatientId(Integer patientId);
 }

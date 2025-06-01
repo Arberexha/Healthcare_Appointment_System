@@ -96,4 +96,13 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
         appointmentRepository.delete(appointment);
     }
+
+    @Override
+    public List<AppointmentDto> listAppointmentsByPatientId(Integer patientId) {
+        return appointmentRepository.findByPatientId(patientId)
+                .stream()
+                .map(appointmentMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
 }

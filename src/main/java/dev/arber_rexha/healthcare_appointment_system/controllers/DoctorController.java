@@ -52,6 +52,13 @@ public class DoctorController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<DoctorDto> getDoctorByUserId(@PathVariable Integer userId) {
+        DoctorDto doctorDto = doctorService.getDoctorByUserId(userId);
+        return ResponseEntity.ok(doctorDto);
+    }
+
+
 
 
 

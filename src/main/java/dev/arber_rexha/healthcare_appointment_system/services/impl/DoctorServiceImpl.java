@@ -132,4 +132,12 @@ public class DoctorServiceImpl implements DoctorService {
             userRepository.delete(doctor.getUser());
         }
     }
+
+    @Override
+    public DoctorDto getDoctorByUserId(Integer userId) {
+        Doctor doctor = doctorRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with user id " + userId + " not found"));
+        return doctorMapper.toDto(doctor);
+    }
+
 }

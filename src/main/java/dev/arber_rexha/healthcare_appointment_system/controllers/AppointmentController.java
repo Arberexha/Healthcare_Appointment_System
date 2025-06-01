@@ -32,7 +32,8 @@ public class AppointmentController {
 
     @GetMapping("/doctors/{id}")
     public ResponseEntity<List<AppointmentDto>> listAppointmentsByDoctorId(@PathVariable Integer id) {
-        return ResponseEntity.ok(appointmentService.listAppointmentsByDoctorId(id));
+        List<AppointmentDto> appointments = appointmentService.listAppointmentsByDoctorId(id);
+        return ResponseEntity.ok(appointments);
     }
 
     @PostMapping
@@ -50,4 +51,14 @@ public class AppointmentController {
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/patients/{id}")
+    public ResponseEntity<List<AppointmentDto>> listAppointmentsByPatientId(@PathVariable Integer id) {
+        List<AppointmentDto> appointments = appointmentService.listAppointmentsByPatientId(id);
+        return ResponseEntity.ok(appointments);
+    }
+
+
+
+
+
 }

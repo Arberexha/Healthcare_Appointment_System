@@ -15,4 +15,6 @@ public interface AppointmentService {
     List<AppointmentDto> listAppointmentsByDoctorId(Integer id);
 
     void deleteAppointment(Integer id);
+    List<AppointmentDto> listAppointmentsByPatientId(Integer patientId);
+
 }
