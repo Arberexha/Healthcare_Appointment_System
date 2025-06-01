@@ -49,7 +49,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**")
-                        .hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
+                        .hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name(),PATIENT.name())
                         .requestMatchers(HttpMethod.POST, "/api/v1/doctors/**")
                         .hasAnyRole(ADMIN.name(), RECEPTIONIST.name()) //
 
