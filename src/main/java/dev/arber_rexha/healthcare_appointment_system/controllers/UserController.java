@@ -38,6 +38,12 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(dto));
     }
 
+    @PostMapping("/receptionists")
+    public ResponseEntity<UserDto> createReceptionist(@Valid @RequestBody UserCreateDto dto) {
+        dto.setRole("RECEPTIONIST"); // Enforce role to prevent role spoofing
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(dto));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<UserDto> updateUser(@PathVariable Integer id, @Valid @RequestBody UserUpdateDto dto) {
         return ResponseEntity.ok(userService.updateUser(id, dto));
@@ -48,6 +54,7 @@ public class UserController {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
+
 
 
 }

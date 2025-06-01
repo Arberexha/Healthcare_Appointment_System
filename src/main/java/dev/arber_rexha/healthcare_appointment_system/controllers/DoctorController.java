@@ -3,12 +3,14 @@ package dev.arber_rexha.healthcare_appointment_system.controllers;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.security.AppUserDetails;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
 import jakarta.persistence.PreUpdate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,9 +24,10 @@ public class DoctorController {
     private final DoctorService doctorService;
 
     @GetMapping
-    public ResponseEntity<List<DoctorDto>> listAllDoctors() {
-        return ResponseEntity.ok(doctorService.listAllDoctors());
+    public ResponseEntity<List<DoctorDto>> listAllDoctors(@AuthenticationPrincipal AppUserDetails userDetails) {
+        return ResponseEntity.ok(doctorService.listAllDoctors(userDetails.getUser()));
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<DoctorDto> findDoctorById(@PathVariable Integer id) {
@@ -32,9 +35,11 @@ public class DoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<DoctorDto> createDoctor(@Valid @RequestBody DoctorCreateDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(doctorService.createDoctor(dto));
+    public ResponseEntity<DoctorDto> createDoctor(@Valid @RequestBody DoctorCreateDto dto,
+                                                  @AuthenticationPrincipal AppUserDetails userDetails) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(doctorService.createDoctor(dto, userDetails.getUser()));
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<DoctorDto> updateDoctor(@PathVariable Integer id, @Valid @RequestBody DoctorUpdateDto dto) {

@@ -30,4 +30,8 @@ public class Clinic {
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
+    @OneToOne
+    @JoinColumn(name = "receptionist_id")
+    private User receptionist;
+
 }

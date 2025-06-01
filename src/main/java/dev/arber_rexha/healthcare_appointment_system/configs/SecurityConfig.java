@@ -1,4 +1,5 @@
 package dev.arber_rexha.healthcare_appointment_system.configs;
+
 import dev.arber_rexha.healthcare_appointment_system.entities.User;
 import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
 import dev.arber_rexha.healthcare_appointment_system.security.AppUserDetailsService;
@@ -45,16 +46,23 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/api/v1/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
-                        .requestMatchers("/api/v1/appointments/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), PATIENT.name(), RECEPTIONIST.name())
-                        .requestMatchers("/api/v1/patients/**").hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors/**")
+                        .hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
+                        .requestMatchers(HttpMethod.POST, "/api/v1/doctors/**")
+                        .hasAnyRole(ADMIN.name(), RECEPTIONIST.name()) //
 
+                        .requestMatchers("/api/v1/appointments/**")
+                        .hasAnyRole(ADMIN.name(), DOCTOR.name(), PATIENT.name(), RECEPTIONIST.name())
+
+                        .requestMatchers("/api/v1/patients/**")
+                        .hasAnyRole(ADMIN.name(), DOCTOR.name(), RECEPTIONIST.name())
                         .requestMatchers(HttpMethod.GET, "/api/v1/patients/**")
                         .hasAnyAuthority(PATIENT_READ.name(), DOCTOR_READ.name())
                         .requestMatchers(HttpMethod.POST, "/api/v1/patients/**")
                         .hasAnyAuthority(PATIENT_WRITE.name(), DOCTOR_WRITE.name())
+
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable())

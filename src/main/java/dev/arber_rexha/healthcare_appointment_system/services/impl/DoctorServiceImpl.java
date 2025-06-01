@@ -33,9 +33,16 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     @Transactional
-    public DoctorDto createDoctor(DoctorCreateDto dto) {
+    public DoctorDto createDoctor(DoctorCreateDto dto, User currentUser) {
         if (userRepository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
+        }
+
+        // ⛔ Restrict receptionists to their clinic only
+        if (currentUser.getRole() == Role.RECEPTIONIST) {
+            if (currentUser.getClinic() == null || !currentUser.getClinic().getId().equals(dto.getClinicId())) {
+                throw new SecurityException("Receptionists can only create doctors for their assigned clinic.");
+            }
         }
 
         Specialty specialty = specialtyRepository.findById(dto.getSpecialtyId())
@@ -49,12 +56,13 @@ public class DoctorServiceImpl implements DoctorService {
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setPhoneNumber(dto.getPhoneNumber());  // <-- Added this line
+        user.setPhoneNumber(dto.getPhoneNumber());
         user.setRole(Role.DOCTOR);
         user.setEnabled(true);
+        user.setClinic(clinic); // 💡 Don't forget to set the clinic
         userRepository.save(user);
 
-        // Create Doctor linked to User
+        // Create Doctor entity
         Doctor doctor = new Doctor();
         doctor.setUser(user);
         doctor.setSpecialty(specialty);
@@ -64,6 +72,7 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor savedDoctor = doctorRepository.save(doctor);
         return doctorMapper.toDto(savedDoctor);
     }
+
 
 
     @Override
@@ -95,12 +104,24 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     @Override
-    public List<DoctorDto> listAllDoctors() {
-        return doctorRepository.findAll()
-                .stream()
+    public List<DoctorDto> listAllDoctors(User currentUser) {
+        List<Doctor> doctors;
+
+        if (currentUser.getRole() == Role.RECEPTIONIST) {
+            if (currentUser.getClinic() == null) {
+                throw new IllegalStateException("Receptionist has no clinic assigned.");
+            }
+
+            doctors = doctorRepository.findByClinicId(currentUser.getClinic().getId());
+        } else {
+            doctors = doctorRepository.findAll();
+        }
+
+        return doctors.stream()
                 .map(doctorMapper::toDto)
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public void deleteDoctor(Integer id) {
