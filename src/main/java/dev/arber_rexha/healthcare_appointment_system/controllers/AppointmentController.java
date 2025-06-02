@@ -3,6 +3,8 @@ package dev.arber_rexha.healthcare_appointment_system.controllers;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.entities.Appointment;
+import dev.arber_rexha.healthcare_appointment_system.repositories.AppointmentRepository;
 import dev.arber_rexha.healthcare_appointment_system.services.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/appointments")
@@ -19,6 +22,7 @@ import java.util.List;
 @Validated
 public class AppointmentController {
     private final AppointmentService appointmentService;
+    private final AppointmentRepository appointmentRepository;
 
     @GetMapping
     public ResponseEntity<List<AppointmentDto>> listAllAppointments() {
@@ -56,6 +60,27 @@ public class AppointmentController {
         List<AppointmentDto> appointments = appointmentService.listAppointmentsByPatientId(id);
         return ResponseEntity.ok(appointments);
     }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelAppointment(@PathVariable Integer id) {
+        try {
+            System.out.println("Cancelling appointment with ID: " + id);
+            Optional<Appointment> optionalAppointment = appointmentRepository.findById(id);
+            if (optionalAppointment.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Appointment not found.");
+            }
+
+            Appointment appointment = optionalAppointment.get();
+            appointment.setStatus("cancelled");
+            appointmentRepository.save(appointment);
+            return ResponseEntity.ok("Appointment cancelled.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Internal server error: " + e.getMessage());
+        }
+    }
+
 
 
 
