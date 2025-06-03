@@ -42,6 +42,14 @@ public class AppointmentServiceImpl implements AppointmentService {
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
                 .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + dto.getClinicId() + " not found"));
 
+        // ❗️ NEW VALIDATION: Prevent double-booking at same clinic/time
+        boolean alreadyExists = appointmentRepository.existsByPatientIdAndClinicIdAndAppointmentDate(
+                dto.getPatientId(), dto.getClinicId(), dto.getAppointmentDate());
+
+        if (alreadyExists) {
+            throw new IllegalArgumentException("You already have an appointment at this clinic at that time.");
+        }
+
         Appointment appointment = new Appointment();
         appointment.setPatient(patient);
         appointment.setDoctor(doctor);
@@ -53,6 +61,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         Appointment savedAppointment = appointmentRepository.save(appointment);
         return appointmentMapper.toDto(savedAppointment);
     }
+
 
     @Override
     public AppointmentDto getAppointmentById(Integer id) {
