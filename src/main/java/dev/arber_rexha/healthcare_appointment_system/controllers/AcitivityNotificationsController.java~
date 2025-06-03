@@ -1,0 +1,10 @@
+package dev.arber_rexha.healthcare_appointment_system.controllers;
+
+public class AcitivityNotificationsController {
+    private final NotificationRepository notificationRepository;
+
+    @GetMapping("/user/{userId}")
+    public List<ActivityNotification> getUserNotifications(@PathVariable Long userId) {
+        return notificationRepository.findByRecipientIdOrderByTimestampDesc(userId);
+    }
+}

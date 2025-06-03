@@ -3,21 +3,17 @@ package dev.arber_rexha.healthcare_appointment_system.services.impl;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.appointment.AppointmentUpdateDto;
-import dev.arber_rexha.healthcare_appointment_system.entities.Appointment;
-import dev.arber_rexha.healthcare_appointment_system.entities.Clinic;
-import dev.arber_rexha.healthcare_appointment_system.entities.Doctor;
-import dev.arber_rexha.healthcare_appointment_system.entities.User;
+import dev.arber_rexha.healthcare_appointment_system.entities.*;
 import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.AppointmentMapper;
-import dev.arber_rexha.healthcare_appointment_system.repositories.AppointmentRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
+import dev.arber_rexha.healthcare_appointment_system.repositories.*;
 import dev.arber_rexha.healthcare_appointment_system.services.AppointmentService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,6 +26,8 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final DoctorRepository doctorRepository;
     private final ClinicRepository clinicRepository;
     private final AppointmentMapper appointmentMapper;
+    private final NotificationRepository notificationRepository;
+
 
     @Override
     public AppointmentDto createAppointment(AppointmentCreateDto dto) {
@@ -75,13 +73,42 @@ public class AppointmentServiceImpl implements AppointmentService {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
 
+        boolean statusChanged = dto.getStatus() != null && !dto.getStatus().equals(appointment.getStatus());
+
         if (dto.getAppointmentDate() != null) appointment.setAppointmentDate(dto.getAppointmentDate());
         if (dto.getStatus() != null) appointment.setStatus(dto.getStatus());
         if (dto.getNotes() != null) appointment.setNotes(dto.getNotes());
 
         Appointment updatedAppointment = appointmentRepository.save(appointment);
+
+        // ✅ Create a notification only if status changed
+        if (statusChanged) {
+            // Notification for patient
+            ActivityNotification patientNotification = new ActivityNotification();
+            patientNotification.setType(dto.getStatus().toUpperCase());
+            patientNotification.setMessage("Your appointment with Dr. " +
+                    appointment.getDoctor().getUser().getFullName() +
+                    " was " + dto.getStatus().toLowerCase() + ".");
+            patientNotification.setRecipient(appointment.getPatient());
+            patientNotification.setAppointment(appointment);
+            patientNotification.setTimestamp(Instant.now());
+            notificationRepository.save(patientNotification);
+
+            // Notification for doctor
+            ActivityNotification doctorNotification = new ActivityNotification();
+            doctorNotification.setType(dto.getStatus().toUpperCase());
+            doctorNotification.setMessage("Appointment with patient " +
+                    appointment.getPatient().getFullName() +
+                    " was " + dto.getStatus().toLowerCase() + ".");
+            doctorNotification.setRecipient(appointment.getDoctor().getUser());
+            doctorNotification.setAppointment(appointment);
+            doctorNotification.setTimestamp(Instant.now());
+            notificationRepository.save(doctorNotification);
+        }
+
         return appointmentMapper.toDto(updatedAppointment);
     }
+
 
     @Override
     public List<AppointmentDto> listAllAppointments() {
@@ -103,8 +130,31 @@ public class AppointmentServiceImpl implements AppointmentService {
     public void deleteAppointment(Integer id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
+
+        // Notify the patient
+        ActivityNotification patientNotification = new ActivityNotification();
+        patientNotification.setType("CANCELLED");
+        patientNotification.setMessage("Your appointment with Dr. " +
+                appointment.getDoctor().getUser().getFullName() + " has been cancelled.");
+        patientNotification.setRecipient(appointment.getPatient());
+        patientNotification.setAppointment(appointment);
+        patientNotification.setTimestamp(Instant.now());
+        notificationRepository.save(patientNotification);
+
+        // Notify the doctor
+        ActivityNotification doctorNotification = new ActivityNotification();
+        doctorNotification.setType("CANCELLED");
+        doctorNotification.setMessage("Appointment with patient " +
+                appointment.getPatient().getFullName() + " has been cancelled.");
+        doctorNotification.setRecipient(appointment.getDoctor().getUser());
+        doctorNotification.setAppointment(appointment);
+        doctorNotification.setTimestamp(Instant.now());
+        notificationRepository.save(doctorNotification);
+
+        // Finally delete the appointment
         appointmentRepository.delete(appointment);
     }
+
 
     @Override
     public List<AppointmentDto> listAppointmentsByPatientId(Integer patientId) {
