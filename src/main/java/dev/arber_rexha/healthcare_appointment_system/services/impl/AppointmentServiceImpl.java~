@@ -40,7 +40,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         Clinic clinic = clinicRepository.findById(dto.getClinicId())
                 .orElseThrow(() -> new ResourceNotFoundException("Clinic with id " + dto.getClinicId() + " not found"));
 
-        // ❗️ NEW VALIDATION: Prevent double-booking at same clinic/time
+        // ❗️ Prevent double-booking at same clinic/time
         boolean alreadyExists = appointmentRepository.existsByPatientIdAndClinicIdAndAppointmentDate(
                 dto.getPatientId(), dto.getClinicId(), dto.getAppointmentDate());
 
@@ -57,8 +57,20 @@ public class AppointmentServiceImpl implements AppointmentService {
         appointment.setNotes(dto.getNotes());
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        // ✅ Notify doctor to confirm appointment
+        ActivityNotification notifyDoctor = new ActivityNotification();
+        notifyDoctor.setType("PENDING_CONFIRMATION");
+        notifyDoctor.setMessage("New appointment request from " +
+                patient.getFullName() + " at " + clinic.getName() + ".");
+        notifyDoctor.setRecipient(doctor.getUser());
+        notifyDoctor.setAppointment(savedAppointment);
+        notifyDoctor.setTimestamp(Instant.now());
+        notificationRepository.save(notifyDoctor);
+
         return appointmentMapper.toDto(savedAppointment);
     }
+
 
 
     @Override
@@ -131,18 +143,27 @@ public class AppointmentServiceImpl implements AppointmentService {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
 
-        // ✅ Add notification before deleting
-        ActivityNotification notification = new ActivityNotification();
-        notification.setType("CANCELLED");
-        notification.setMessage("Your appointment with Dr. " +
-                appointment.getDoctor().getUser().getFullName() +
-                " has been cancelled.");
-        notification.setRecipient(appointment.getPatient());
-        notification.setAppointment(appointment);
-        notification.setTimestamp(Instant.now());
+        // Notify the patient
+        ActivityNotification patientNotification = new ActivityNotification();
+        patientNotification.setType("CANCELLED");
+        patientNotification.setMessage("Your appointment with Dr. " +
+                appointment.getDoctor().getUser().getFullName() + " has been cancelled.");
+        patientNotification.setRecipient(appointment.getPatient());
+        patientNotification.setAppointment(appointment);
+        patientNotification.setTimestamp(Instant.now());
+        notificationRepository.save(patientNotification);
 
-        notificationRepository.save(notification);
+        // Notify the doctor
+        ActivityNotification doctorNotification = new ActivityNotification();
+        doctorNotification.setType("CANCELLED");
+        doctorNotification.setMessage("Appointment with patient " +
+                appointment.getPatient().getFullName() + " has been cancelled.");
+        doctorNotification.setRecipient(appointment.getDoctor().getUser());
+        doctorNotification.setAppointment(appointment);
+        doctorNotification.setTimestamp(Instant.now());
+        notificationRepository.save(doctorNotification);
 
+        // Finally delete the appointment
         appointmentRepository.delete(appointment);
     }
 

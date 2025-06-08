@@ -70,9 +70,11 @@ public class AppointmentController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Appointment not found.");
             }
 
-            Appointment appointment = optionalAppointment.get();
-            appointment.setStatus("cancelled");
-            appointmentRepository.save(appointment);
+            AppointmentUpdateDto dto = new AppointmentUpdateDto();
+            dto.setStatus("cancelled");
+
+            appointmentService.updateAppointment(id, dto); // ✅ triggers notification
+
             return ResponseEntity.ok("Appointment cancelled.");
         } catch (Exception e) {
             e.printStackTrace();
@@ -80,10 +82,5 @@ public class AppointmentController {
                     .body("Internal server error: " + e.getMessage());
         }
     }
-
-
-
-
-
 
 }

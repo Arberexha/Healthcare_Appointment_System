@@ -1,0 +1,54 @@
+package dev.arber_rexha.healthcare_appointment_system.services.impl;
+
+import dev.arber_rexha.healthcare_appointment_system.entities.ActivityNotification;
+import dev.arber_rexha.healthcare_appointment_system.entities.Appointment;
+import dev.arber_rexha.healthcare_appointment_system.repositories.AppointmentRepository;
+import dev.arber_rexha.healthcare_appointment_system.repositories.NotificationRepository;
+import dev.arber_rexha.healthcare_appointment_system.services.NotificationSchedulerService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationSchedulerServiceImpl implements NotificationSchedulerService {
+
+    private final AppointmentRepository appointmentRepository;
+    private final NotificationRepository notificationRepository;
+
+    @Override
+    @Scheduled(fixedRate = 30000) // Every day at 9 AM
+    public void sendUpcomingAppointmentNotifications() {
+        ZonedDateTime zonedStart = ZonedDateTime.now(ZoneId.systemDefault()).plusDays(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        ZonedDateTime zonedEnd = zonedStart.plusDays(1);
+
+        Instant tomorrowStart = zonedStart.toInstant();
+        Instant tomorrowEnd = zonedEnd.toInstant();
+
+
+        List<Appointment> appointments = appointmentRepository.findByAppointmentDateBetween(
+                tomorrowStart, tomorrowEnd
+        );
+
+        for (Appointment appt : appointments) {
+            if ("confirmed".equalsIgnoreCase(appt.getStatus())) {
+                ActivityNotification notif = new ActivityNotification();
+                notif.setRecipient(appt.getPatient());
+                notif.setType("UPCOMING");
+                notif.setMessage("Reminder: You have an appointment with Dr. " +
+                        appt.getDoctor().getUser().getFullName() + " tomorrow at " +
+                        appt.getAppointmentDate());
+                notif.setTimestamp(Instant.now());
+                notif.setAppointment(appt);
+
+                notificationRepository.save(notif);
+            }
+        }
+    }
+}

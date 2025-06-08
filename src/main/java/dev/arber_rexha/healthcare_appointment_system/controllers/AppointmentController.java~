@@ -70,20 +70,34 @@ public class AppointmentController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Appointment not found.");
             }
 
-            Appointment appointment = optionalAppointment.get();
-            appointment.setStatus("cancelled"); // ✅ Make sure status field exists!
-            appointmentRepository.save(appointment);
+            AppointmentUpdateDto dto = new AppointmentUpdateDto();
+            dto.setStatus("cancelled");
+
+            appointmentService.updateAppointment(id, dto); // ✅ triggers notification
+
             return ResponseEntity.ok("Appointment cancelled.");
         } catch (Exception e) {
-            e.printStackTrace(); // 🔥 SHOWS WHY IT'S FAILING
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Internal server error: " + e.getMessage());
         }
     }
 
+    @DeleteMapping("/{id}/patient-delete")
+    public ResponseEntity<?> deleteCancelledForPatient(@PathVariable Integer id) {
+        Optional<Appointment> optional = appointmentRepository.findById(id);
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Appointment not found.");
+        }
 
+        Appointment appointment = optional.get();
+        if (!appointment.getStatus().equalsIgnoreCase("cancelled")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Only cancelled appointments can be deleted.");
+        }
 
-
+        appointmentRepository.delete(appointment);
+        return ResponseEntity.ok("Cancelled appointment removed.");
+    }
 
 
 }
