@@ -8,12 +8,10 @@ import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound
 import dev.arber_rexha.healthcare_appointment_system.mappers.AppointmentMapper;
 import dev.arber_rexha.healthcare_appointment_system.repositories.*;
 import dev.arber_rexha.healthcare_appointment_system.services.AppointmentService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,7 +25,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final ClinicRepository clinicRepository;
     private final AppointmentMapper appointmentMapper;
     private final NotificationRepository notificationRepository;
-
+    private final ReviewRepository reviewRepository;
 
     @Override
     public AppointmentDto createAppointment(AppointmentCreateDto dto) {
@@ -69,13 +67,13 @@ public class AppointmentServiceImpl implements AppointmentService {
         return appointmentMapper.toDto(savedAppointment);
     }
 
-
-
     @Override
     public AppointmentDto getAppointmentById(Integer id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
-        return appointmentMapper.toDto(appointment);
+        AppointmentDto dto = appointmentMapper.toDto(appointment);
+        dto.setHasReview(reviewRepository.existsByAppointmentId(id));
+        return dto;
     }
 
     @Override
@@ -91,9 +89,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 
         Appointment updatedAppointment = appointmentRepository.save(appointment);
 
-        // ✅ Create a notification only if status changed
         if (statusChanged) {
-            // Notification for patient
             ActivityNotification patientNotification = new ActivityNotification();
             patientNotification.setType(dto.getStatus().toUpperCase());
             patientNotification.setMessage("Your appointment with Dr. " +
@@ -104,7 +100,6 @@ public class AppointmentServiceImpl implements AppointmentService {
             patientNotification.setTimestamp(Instant.now());
             notificationRepository.save(patientNotification);
 
-            // Notification for doctor
             ActivityNotification doctorNotification = new ActivityNotification();
             doctorNotification.setType(dto.getStatus().toUpperCase());
             doctorNotification.setMessage("Appointment with patient " +
@@ -119,12 +114,15 @@ public class AppointmentServiceImpl implements AppointmentService {
         return appointmentMapper.toDto(updatedAppointment);
     }
 
-
     @Override
     public List<AppointmentDto> listAllAppointments() {
         return appointmentRepository.findAll()
                 .stream()
-                .map(appointmentMapper::toDto)
+                .map(appointment -> {
+                    AppointmentDto dto = appointmentMapper.toDto(appointment);
+                    dto.setHasReview(reviewRepository.existsByAppointmentId(appointment.getId()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -132,7 +130,23 @@ public class AppointmentServiceImpl implements AppointmentService {
     public List<AppointmentDto> listAppointmentsByDoctorId(Integer id) {
         return appointmentRepository.findByDoctorId(id)
                 .stream()
-                .map(appointmentMapper::toDto)
+                .map(appointment -> {
+                    AppointmentDto dto = appointmentMapper.toDto(appointment);
+                    dto.setHasReview(reviewRepository.existsByAppointmentId(appointment.getId()));
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<AppointmentDto> listAppointmentsByPatientId(Integer patientId) {
+        return appointmentRepository.findByPatientId(patientId)
+                .stream()
+                .map(appointment -> {
+                    AppointmentDto dto = appointmentMapper.toDto(appointment);
+                    dto.setHasReview(reviewRepository.existsByAppointmentId(appointment.getId()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -141,7 +155,6 @@ public class AppointmentServiceImpl implements AppointmentService {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment with id " + id + " not found"));
 
-        // Notify the patient
         ActivityNotification patientNotification = new ActivityNotification();
         patientNotification.setType("CANCELLED");
         patientNotification.setMessage("Your appointment with Dr. " +
@@ -151,7 +164,6 @@ public class AppointmentServiceImpl implements AppointmentService {
         patientNotification.setTimestamp(Instant.now());
         notificationRepository.save(patientNotification);
 
-        // Notify the doctor
         ActivityNotification doctorNotification = new ActivityNotification();
         doctorNotification.setType("CANCELLED");
         doctorNotification.setMessage("Appointment with patient " +
@@ -161,17 +173,6 @@ public class AppointmentServiceImpl implements AppointmentService {
         doctorNotification.setTimestamp(Instant.now());
         notificationRepository.save(doctorNotification);
 
-        // Finally delete the appointment
         appointmentRepository.delete(appointment);
     }
-
-
-    @Override
-    public List<AppointmentDto> listAppointmentsByPatientId(Integer patientId) {
-        return appointmentRepository.findByPatientId(patientId)
-                .stream()
-                .map(appointmentMapper::toDto)
-                .collect(Collectors.toList());
-    }
-
 }

@@ -20,4 +20,6 @@ public class AppointmentDto {
     private Instant appointmentDate;
     private String status;
     private String notes;
+    private boolean hasReview;
+
 }

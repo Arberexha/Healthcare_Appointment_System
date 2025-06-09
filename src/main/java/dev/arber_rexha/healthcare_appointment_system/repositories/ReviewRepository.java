@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Integer> {
-    // No additional methods needed for basic CRUD
+
+    boolean existsByAppointmentId(Integer id);
 }
