@@ -43,7 +43,7 @@ public class ReviewServiceImpl implements ReviewService {
         ActivityNotification notification = new ActivityNotification();
         notification.setRecipient(appointment.getDoctor().getUser());
         notification.setType("REVIEW");
-        notification.setMessage("You received a new review from a patient. Rating: " + dto.getRating() + "/5 ⭐");
+        notification.setMessage("You received a new review from " + appointment.getPatient().getFullName() + ". Rating: " + dto.getRating() + "/5 ⭐");
         notification.setSeen(false);
         notification.setTimestamp(Instant.now());
         notificationRepository.save(notification);
