@@ -6,7 +6,6 @@ import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto
 import dev.arber_rexha.healthcare_appointment_system.dtos.slot.AvailableSlotDto;
 import dev.arber_rexha.healthcare_appointment_system.security.AppUserDetails;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
-import jakarta.persistence.PreUpdate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/v1/doctors")
+@RequestMapping("/api/v1/doctors")
 @RequiredArgsConstructor
 @Validated
 public class DoctorController {
@@ -64,10 +63,6 @@ public class DoctorController {
         List<AvailableSlotDto> slots = doctorService.getAvailableSlots(doctorId);
         return ResponseEntity.ok(slots);
     }
-
-
-
-
 
 
 }
