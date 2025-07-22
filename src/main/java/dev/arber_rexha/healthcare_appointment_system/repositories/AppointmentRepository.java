@@ -7,13 +7,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Integer> {
     Collection<Appointment> findByDoctorId(Integer id);
-    // You can add custom query methods if needed later
     Collection<Appointment> findByPatientId(Integer patientId);
-
-    // Add this to AppointmentRepository.java
+    List<Appointment> findByDoctorIdAndAppointmentDateBetween(Integer doctorId, Instant start, Instant end);
 
     boolean existsByPatientIdAndClinicIdAndAppointmentDate(@NotNull Integer patientId, @NotNull Integer clinicId, @NotNull @Future Instant appointmentDate);
 }

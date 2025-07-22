@@ -3,6 +3,7 @@ package dev.arber_rexha.healthcare_appointment_system.controllers;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.slot.AvailableSlotDto;
 import dev.arber_rexha.healthcare_appointment_system.security.AppUserDetails;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
 import jakarta.persistence.PreUpdate;
@@ -58,6 +59,11 @@ public class DoctorController {
         return ResponseEntity.ok(doctorDto);
     }
 
+    @GetMapping("/{doctorId}/available-slots")
+    public ResponseEntity<List<AvailableSlotDto>> getAvailableSlots(@PathVariable Integer doctorId) {
+        List<AvailableSlotDto> slots = doctorService.getAvailableSlots(doctorId);
+        return ResponseEntity.ok(slots);
+    }
 
 
 

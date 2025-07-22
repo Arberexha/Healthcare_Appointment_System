@@ -3,13 +3,11 @@ package dev.arber_rexha.healthcare_appointment_system.services.impl;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorCreateDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorDto;
 import dev.arber_rexha.healthcare_appointment_system.dtos.doctor.DoctorUpdateDto;
+import dev.arber_rexha.healthcare_appointment_system.dtos.slot.AvailableSlotDto;
 import dev.arber_rexha.healthcare_appointment_system.entities.*;
 import dev.arber_rexha.healthcare_appointment_system.exceptions.ResourceNotFound.ResourceNotFoundException;
 import dev.arber_rexha.healthcare_appointment_system.mappers.DoctorMapper;
-import dev.arber_rexha.healthcare_appointment_system.repositories.ClinicRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.DoctorRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.SpecialtyRepository;
-import dev.arber_rexha.healthcare_appointment_system.repositories.UserRepository;
+import dev.arber_rexha.healthcare_appointment_system.repositories.*;
 import dev.arber_rexha.healthcare_appointment_system.services.DoctorService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +15,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +32,7 @@ public class DoctorServiceImpl implements DoctorService {
     private final UserRepository userRepository;
     private final DoctorMapper doctorMapper;
     private final PasswordEncoder passwordEncoder;
+    private final AppointmentRepository appointmentRepository;
 
     @Override
     @Transactional
@@ -139,5 +142,40 @@ public class DoctorServiceImpl implements DoctorService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with user id " + userId + " not found"));
         return doctorMapper.toDto(doctor);
     }
+    @Override
+    public List<AvailableSlotDto> getAvailableSlots(Integer doctorId) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
+
+        List<AvailableSlotDto> availableSlots = new ArrayList<>();
+        Duration slotLength = Duration.ofMinutes(30);
+        LocalDate today = LocalDate.now();
+        LocalTime startHour = LocalTime.of(9, 0);
+        LocalTime endHour = LocalTime.of(17, 0);
+
+        Instant now = Instant.now();
+        Instant endDate = now.plus(7, ChronoUnit.DAYS);
+
+        List<Appointment> existingAppointments = appointmentRepository
+                .findByDoctorIdAndAppointmentDateBetween(doctorId, now, endDate);
+
+        Set<Instant> bookedTimes = existingAppointments
+                .stream()
+                .map(Appointment::getAppointmentDate)
+                .collect(Collectors.toSet());
+
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = today.plusDays(i);
+            for (LocalTime time = startHour; time.isBefore(endHour); time = time.plus(slotLength)) {
+                Instant slotTime = ZonedDateTime.of(date, time, ZoneId.systemDefault()).toInstant();
+                if (slotTime.isAfter(now) && !bookedTimes.contains(slotTime)) {
+                    availableSlots.add(new AvailableSlotDto(slotTime));
+                }
+            }
+        }
+
+        return availableSlots;
+    }
+
 
 }

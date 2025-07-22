@@ -8,4 +8,5 @@ spring.jpa.show-sql=true
 spring.jpa.hibernate.ddl-auto=validate
 # disable springboot security
  spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
-#jwt.secret=your-256-bit-secret-key-here-make-it-at-least-32-bytes-long
+jwt.secret=your-256-bit-secret-key-here-make-it-at-least-32-bytes-long
+openai.api.key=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
